@@ -600,11 +600,11 @@
                                 </div>
                                 <div class="flex space-x-2 text-gray-500">
                                     <button
-                                        onclick='openChatTestModal({{ model.id | tojson | safe }}, {{ model.name | tojson | safe }})'
+                                        onclick="openChatTestModal('{{ model.id }}', '{{ model.name }}')"
                                         class="hover:text-primary transition-colors">
                                         <i class="fas fa-comment-dots text-lg"></i>
                                     </button>
-                                    <button onclick='deleteModel({{ model.id | tojson | safe }})'
+                                    <button onclick="deleteModel('{{ model.id }}')"
                                         class="hover:text-danger transition-colors">
                                         <i class="fas fa-trash-alt text-lg"></i>
                                     </button>
@@ -635,11 +635,11 @@
 
                             <div class="pt-4 border-t border-white/5 flex gap-2">
                                 <button
-                                    onclick='openChatTestModal({{ model.id | tojson | safe }}, {{ model.name | tojson | safe }})'
+                                    onclick="openChatTestModal('{{ model.id }}', '{{ model.name }}')"
                                     class="flex-1 bg-white/5 hover:bg-white/10 text-white py-2 rounded-lg text-sm font-medium transition-all">
                                     连接测试
                                 </button>
-                                <button onclick='editModel({{ model | tojson | safe }})'
+                                <button onclick="editModel('{{ model.id }}')"
                                     class="p-2 hover:bg-white/5 rounded-lg text-gray-500 hover:text-primary transition-colors">
                                     <i class="fas fa-edit"></i>
                                 </button>
@@ -1915,16 +1915,44 @@
         document.getElementById('model-modal').classList.remove('hidden');
     }
 
-    function editModel(model) {
-        document.getElementById('model-id').value = model.id;
-        document.getElementById('model-modal-title').innerHTML = '<i class="fas fa-cog mr-2"></i> 配置引擎属性';
-        document.getElementById('model-modal-btn').innerText = '保存配置';
-        document.getElementById('model-display-name').value = model.name;
-        document.getElementById('model-real-name').value = model.model_name;
-        document.getElementById('model-api-url').value = model.api_url;
-        document.getElementById('model-api-key').value = model.api_key;
-        document.getElementById('model-system-prompt').value = model.system_prompt;
-        document.getElementById('model-modal').classList.remove('hidden');
+    function editModel(modelId) {
+        // 如果传递的是完整的模型对象
+        if (typeof modelId === 'object') {
+            const model = modelId;
+            document.getElementById('model-id').value = model.id;
+            document.getElementById('model-modal-title').innerHTML = '<i class="fas fa-cog mr-2"></i> 配置引擎属性';
+            document.getElementById('model-modal-btn').innerText = '保存配置';
+            document.getElementById('model-display-name').value = model.name;
+            document.getElementById('model-real-name').value = model.model_name;
+            document.getElementById('model-api-url').value = model.api_url;
+            document.getElementById('model-api-key').value = model.api_key;
+            document.getElementById('model-system-prompt').value = model.system_prompt;
+            document.getElementById('model-modal').classList.remove('hidden');
+        } else {
+            // 如果只传递了ID，需要从页面数据中查找模型信息
+            const modelElement = document.querySelector(`[data-model-id="${modelId}"]`);
+            if (modelElement) {
+                const model = {
+                    id: modelId,
+                    name: modelElement.querySelector('.model-name').textContent,
+                    model_name: modelElement.querySelector('.model-real-name').textContent,
+                    api_url: '', // 需要从其他方式获取
+                    api_key: '', // 需要从其他方式获取
+                    system_prompt: '' // 需要从其他方式获取
+                };
+                document.getElementById('model-id').value = model.id;
+                document.getElementById('model-modal-title').innerHTML = '<i class="fas fa-cog mr-2"></i> 配置引擎属性';
+                document.getElementById('model-modal-btn').innerText = '保存配置';
+                document.getElementById('model-display-name').value = model.name;
+                document.getElementById('model-real-name').value = model.model_name;
+                document.getElementById('model-api-url').value = model.api_url;
+                document.getElementById('model-api-key').value = model.api_key;
+                document.getElementById('model-system-prompt').value = model.system_prompt;
+                document.getElementById('model-modal').classList.remove('hidden');
+            } else {
+                alert('无法找到对应的模型信息');
+            }
+        }
     }
 
     function closeModelModal() {
