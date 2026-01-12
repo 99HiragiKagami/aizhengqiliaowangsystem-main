@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>{% block title %}AI智能政企瞭望舆情数据采集与分析系统{% endblock %}</title>
+    
+    <!-- Theme Configuration and Core Styles -->
+    <script src="{{ url_for('static', filename='vendor/jquery.min.js') }}"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+
+    <script>
+        // Custom Tailwind Config from original design
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // 科技蓝主题配色
+                        primary: '#0078D4',        // 微软蓝 - 主色调
+                        secondary: '#00BCF2',      // 科技蓝 - 次要色调
+                        accent: '#108EE9',         // 深科技蓝 - 强调色
+                        'dark': '#001F3F',         // 深蓝背景
+                        'dark-light': '#0A2A4A',   // 浅深蓝
+                        'gray-custom': '#7F9BA6',  // 科技灰蓝
+                        'light-gray': '#F0F8FF',   // 浅蓝白
+                        success: '#00C851',        // 科技绿
+                        warning: '#FF8800',        // 科技橙
+                        danger: '#FF3547'          // 科技红
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'neon': '0 0 8px rgba(0, 120, 212, 0.4), 0 0 16px rgba(0, 120, 212, 0.25)',
+                        'neon-secondary': '0 0 8px rgba(0, 188, 242, 0.4), 0 0 16px rgba(0, 188, 242, 0.25)',
+                        'glow': '0 0 12px rgba(0, 120, 212, 0.4)',
+                        'glow-lg': '0 0 18px rgba(0, 120, 212, 0.6)'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .bg-grid {
+                background-size: 30px 30px;
+                background-image: 
+                    linear-gradient(to right, rgba(0, 120, 212, 0.04) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 120, 212, 0.04) 1px, transparent 1px);
+            }
+            .text-shadow {
+                text-shadow: 0 0 8px rgba(0, 120, 212, 0.6);
+            }
+            .glass {
+                backdrop-filter: blur(10px);
+                background-color: rgba(0, 31, 63, 0.6);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .btn-hover {
+                @apply hover:shadow-lg hover:shadow hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300;
+            }
+            .input-focus {
+                @apply focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none;
+            }
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+            
+            /* 现代化动画效果 */
+            .animate-fade-in-up {
+                animation: fadeInUp 0.8s ease-out forwards;
+            }
+            
+            .animate-scale-in {
+                animation: scaleIn 0.5s ease-out forwards;
+            }
+            
+            .animate-slide-in-left {
+                animation: slideInLeft 0.6s ease-out forwards;
+            }
+            
+            .animate-slide-in-right {
+                animation: slideInRight 0.6s ease-out forwards;
+            }
+            
+            .animate-slide-in-down {
+                animation: slideInDown 0.6s ease-out forwards;
+            }
+            
+            .animate-pulse-glow {
+                animation: pulseGlow 2s ease-in-out infinite;
+            }
+            
+            .hover-lift {
+                @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+            }
+            
+            .gradient-border {
+                background: linear-gradient(45deg, transparent, transparent),
+                            linear-gradient(45deg, #0078D4, #00BCF2, #108EE9);
+                background-clip: padding-box, border-box;
+                background-origin: padding-box, border-box;
+                border: 2px solid transparent;
+            }
+            
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-6px); }
+                100% { transform: translateY(0px); }
+            }
+            
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            @keyframes scaleIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.9);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+            
+            @keyframes slideInLeft {
+                from {
+                    opacity: 0;
+                    transform: translateX(-30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            
+            @keyframes slideInRight {
+                from {
+                    opacity: 0;
+                    transform: translateX(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            
+            @keyframes slideInDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            @keyframes pulseGlow {
+                0%, 100% {
+                    box-shadow: 0 0 20px rgba(0, 120, 212, 0.3);
+                }
+                50% {
+                    box-shadow: 0 0 30px rgba(0, 120, 212, 0.6);
+                }
+            }
+            
+            /* 科技感背景效果 */
+            .tech-bg {
+                background: 
+                    radial-gradient(circle at 20% 80%, rgba(0, 120, 212, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(0, 188, 242, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 40% 40%, rgba(16, 142, 233, 0.05) 0%, transparent 50%);
+            }
+            
+            /* 现代化卡片效果 */
+            .modern-card {
+                @apply bg-gradient-to-br from-dark-light/80 to-dark/80 backdrop-blur-xl border border-white/10;
+                box-shadow: 
+                    0 8px 32px rgba(0, 0, 0, 0.1),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            }
+            
+            /* 渐变文字效果 */
+            .gradient-text {
+                background: linear-gradient(135deg, #0078D4, #00BCF2, #108EE9);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="font-inter bg-dark text-white min-h-screen">
+    {% block content %}{% endblock %}
+    
+    <!-- Scripts -->
+    {% block scripts %}{% endblock %}
+</body>
+</html>
